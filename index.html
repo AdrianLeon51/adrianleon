@@ -636,6 +636,11 @@ const PROJECTS = [
     desc:'A class-chat game about deepfakes, rumours and the friend you’d rather believe. Over four evenings you investigate videos, photos, accounts and voice messages, practising the SIFT habit (Stop, Investigate the source, Find better coverage, Trace the original) before you react. Winner team among 2k participants.',
     meta:[['Platform','Web (browser)'],['Award','UNESCO Youth Hackathon 2026'],['Topic','Media and information literacy']], controls:['Mouse','Touch'],
     link:'https://www.itiky.eu', linkLabel:'Play the game ↗' },
+  { id:'greytown', title:'Greytown', kicker:'TDL26 Game Jam', img:'assets/greytown.jpg',
+    alt:'Title screen of the game: an isometric seaside town with orange and blue roofs, under the words Grey Town.',
+    desc:'A 2.5D isometric spy game about media literacy, set in Cascais. Minister Vex spreads lies about a shark, and you follow them back to him with a magnifier and a phone. Each fake you expose brings a color back to the town.',
+    meta:[['Platform','Web (browser) · Godot 4'],['Role','Developer · Game design · Story'],['Team','Llama Chasers'],['Event','Truth, Lies & Democracy 2026']], controls:['Keyboard','Mouse'],
+    link:'https://caleon.itch.io/greytown', linkLabel:'Play on itch.io ↗' },
   { id:'webvoid', title:'WebVoid', kicker:'Desktop · Unity', img:'assets/webvoid.jpg',
     desc:'Play as a spider: crawl along surfaces and shoot webs to swing through a low-poly night cemetery towards a glowing portal.',
     meta:[['Platform','Windows'],['Engine','Unity']], controls:['Mouse','Keyboard'],
@@ -871,7 +876,7 @@ const homeBeacon = beacon(C.accentHi, 3.2); homeBeacon.position.set(-1.9,.25,-1.
 const ARCH = new THREE.Vector3(0, 0, -34);
 // front row + a staggered, raised back row so front labels don't cover it (one entry per project)
 const islandSpots = [[-13,1.2,2],[-6.5,-1,-2],[0,1.8,-4],[6.5,-.6,-2],[13,1.4,2],
-                     [-13.5,8,-9],[-4.5,8.3,-10],[4.5,8,-9],[13.5,8.3,-10]];
+                     [-16,5.2,-9],[-8,8.3,-10],[0,8,-9],[8,8.3,-10],[16,8,-9]];
 const projIslands = PROJECTS.map((p,i)=>{
   const g = new THREE.Group(); const [x,y,z] = islandSpots[i];
   g.position.set(ARCH.x+x, ARCH.y+y, ARCH.z+z);
@@ -951,6 +956,26 @@ const projIslands = PROJECTS.map((p,i)=>{
       const b = mesh(new THREE.IcosahedronGeometry(.17+.03*(k%2),1), c==='#cfd3e5' ? mat(c) : glow(c,1.2), [x,y,z], null, false); b.userData.y0 = y; lm.add(b); return b; });
     [[-1.4,.4],[1.35,-.5]].forEach(([a,b])=>{ const r = rock(.2); r.position.set(a,.1,b); lm.add(r); });
     g.userData.tick = (t)=>{ ring.rotation.y = t*.6; ring.rotation.x = Math.sin(t*.5)*.3; bubbles.forEach((b,k)=>{ b.position.y = b.userData.y0 + Math.sin(t*1.4+k*1.7)*.1; }); };
+  }
+  if (p.id==='greytown') {
+    // three seaside houses whose roofs drain to grey and get their color back, watched by a spy under a lamp
+    const roofs = [];
+    [[-.85,-.35,.75,.7,'#e58445'],[.05,-.65,.8,1.15,'#2f7fe6'],[.95,-.3,.7,.8,'#e58445']].forEach(([x,z,w,h,color])=>{
+      lm.add(mesh(new THREE.BoxGeometry(w,h,w*.85), mat('#e3e6ea'), [x,h/2,z]));
+      const roof = mesh(new THREE.ConeGeometry(w*.75,.45,4), mat(color).clone(), [x,h+.22,z], [0,Math.PI/4,0]);
+      roof.userData.color = new THREE.Color(color); lm.add(roof); roofs.push(roof);
+      lm.add(mesh(new THREE.BoxGeometry(.16,.32,.02), mat('#6b4a2a'), [x,.16,z+w*.43]));
+    });
+    const spy = new THREE.Group(); spy.position.set(-.35,0,.75); lm.add(spy);
+    spy.add(mesh(cyl(.12,.2,.55,7), mat('#2a2c3e'), [0,.3,0]));
+    spy.add(mesh(new THREE.IcosahedronGeometry(.11,1), mat(C.skin), [0,.68,0]));
+    spy.add(mesh(cyl(.21,.21,.03,10), mat('#1b1c28'), [0,.77,0]));
+    spy.add(mesh(cyl(.1,.12,.14,8), mat('#1b1c28'), [0,.85,0]));
+    lm.add(mesh(cyl(.025,.035,1.1,5), mat('#2a2c3e'), [.45,.55,.8]));
+    lm.add(mesh(new THREE.IcosahedronGeometry(.1,1), glow(C.warm,2.5), [.45,1.17,.8], null, false));
+    [[-1.4,.45],[1.35,.5]].forEach(([a,b])=>{ const r = rock(.2); r.position.set(a,.1,b); lm.add(r); });
+    const grey = new THREE.Color('#8b8e99');
+    g.userData.tick = (t)=>{ roofs.forEach((r,k)=>r.material.color.lerpColors(grey, r.userData.color, .5 + .5*Math.cos(t*.7 - k*.9))); };
   }
   if (p.id==='mudartti') {
     // a log across the island with a walker carrying a basket of kittens; a pose skeleton follows them
@@ -1075,7 +1100,8 @@ const station = {
   home:     () => ({ pos:V(-3.6, 2.6, 8.8), tgt:V(-2.2, 1.2, 0) }),
   // phones: the overview is a carousel framing one island at a time
   projects: () => { if (isNarrow) { const p = projIslands[state.car].userData.base; return { pos:p.clone().add(V(0, 3.2, 12)), tgt:p.clone().add(V(0, 1.4, 0)) }; }
-    return { pos:V(ARCH.x, ARCH.y+18, ARCH.z+26), tgt:V(ARCH.x, ARCH.y+6, ARCH.z-4) }; },
+    const k = Math.max(1, 1.6 * innerHeight / innerWidth); // windows narrower than 16:10 back away so both rows stay in frame
+    return { pos:V(ARCH.x, ARCH.y+6+12*k, ARCH.z-4+30*k), tgt:V(ARCH.x, ARCH.y+6, ARCH.z-4) }; },
   // desktop aims beside the subject to leave room for side panels; phones aim at it (panels are bottom sheets)
   project:  (i) => { const p = projIslands[i].userData.base;
     return isNarrow ? { pos:p.clone().add(V(0, 3, 9.5)), tgt:p.clone().add(V(0, 1, 0)) } : { pos:p.clone().add(V(3.4, 2.8, 7.2)), tgt:p.clone().add(V(2.6, .9, 0)) }; },
@@ -1458,6 +1484,8 @@ function updateViewShift() {
   if (viewShift > 0) camera.setViewOffset(innerWidth, innerHeight, 0, viewShift, innerWidth, innerHeight); else camera.clearViewOffset();
 }
 addEventListener('resize', resize); resize();
+// the overview framing depends on the window shape, so re-frame when it changes
+addEventListener('resize', ()=>{ if (state.page==='projects' && state.proj<0 && !isNarrow) flyTo(station.projects()); });
 
 // idle mode: after 4 s without input or motion, render every other frame (~30 fps) to save battery
 let lastActive = performance.now(), skipFrame = false, shadowFrame = 0;
