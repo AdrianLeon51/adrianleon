@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#030406">
+<title>Adrian Leon — XR Accessibility (prototype A: Constellation)</title>
+<meta name="description" content="Adrian Leon researches multimodal input for accessible VR games.">
+<link rel="stylesheet" href="../shared/tokens.css">
+<link rel="stylesheet" href="../shared/app.css">
+<link rel="preload" href="../shared/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{ "imports": { "three": "../shared/vendor/three.module.min.js" } }</script>
+</head>
+<body class="is-intro">
+<a class="skip" href="#projects">Skip to projects</a>
+<canvas id="scene" class="stage" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="wordmark" href="#top">Adrian Leon</a>
+  <div class="bar-actions">
+    <button class="chip" id="btn-list" type="button" aria-pressed="false">List view</button>
+    <button class="chip" id="btn-motion" type="button" aria-pressed="false">Pause motion</button>
+    <a class="chip" href="../../files/AdrianLeon_CV2026.pdf" download>CV<span class="sr-only"> (PDF download)</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro" id="top" aria-labelledby="h1">
+    <h1 id="h1">Adrian Leon</h1>
+    <p class="lede">Virtual worlds everyone can play.</p>
+    <i class="hair" aria-hidden="true"></i>
+    <button class="enter" id="enter" type="button">Enter the work</button>
+    <p class="hint" aria-hidden="true">or scroll</p>
+  </section>
+  <div class="track" aria-hidden="true"></div>
+  <div class="overlay" id="projects" tabindex="-1" aria-label="Projects"></div>
+  <nav class="chapters" aria-label="Project groups"></nav>
+  <div class="list" id="list"></div>
+</main>
+
+<dialog class="detail" id="detail" aria-labelledby="d-title">
+  <div class="d-bar">
+    <button class="chip" id="d-close" type="button"><span aria-hidden="true">←</span> Projects</button>
+    <div class="d-pager">
+      <span class="d-count" id="d-count"></span>
+      <button class="chip icon" id="d-prev" type="button" aria-label="Previous project"><span aria-hidden="true">‹</span></button>
+      <button class="chip icon" id="d-next" type="button" aria-label="Next project"><span aria-hidden="true">›</span></button>
+    </div>
+  </div>
+  <div class="d-grid">
+    <div class="d-text" id="d-text" tabindex="0" role="region"></div>
+    <div class="d-media-wrap"><div class="d-media" id="d-media"></div></div>
+  </div>
+  <div class="d-dots" id="d-dots"></div>
+</dialog>
+
+<noscript><p style="position:fixed;inset:auto 0 24px;text-align:center;color:#a3acba">This portfolio needs JavaScript. A plain list of projects: Spectral Glide, Mudartti, Supra, Mirror Me, ContextAR, Hands-Free Shooting, I Thought I Knew You, Greytown, WebVoid, The Cuffler.</p></noscript>
+
+<script type="module">
+  import { start } from '../shared/app.js';
+  import layout from './layout.js';
+  start(layout, { protoName: 'a-constellation' });
+</script>
+</body>
+</html>
